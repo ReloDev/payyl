@@ -2,20 +2,16 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-
+use App\Http\Controllers\Controller;
+use App\Mail\TransactionStatusMail;
 use App\Models\Plateform;
 use App\Models\Transaction;
-use App\Http\Controllers\Controller;
-
-use Illuminate\Support\Facades\Session;
-
 use App\Repositories\FedaPayRepository;
 use App\Repositories\MTNMoMoRepository;
-
-
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
-use App\Mail\TransactionStatusMail;
+use Illuminate\Support\Facades\Session;
 
 class TransactionController extends Controller
 {
@@ -98,6 +94,17 @@ class TransactionController extends Controller
     public function getRequestPlateform($request){
         $token = $request->bearerToken();
         $plateform = Plateform::where('api_token', $token)->first();
+
+        Log::info("getRequestPlateform", [
+            'request' => [
+                'method' => $request->method(),
+                'url' => $request->fullUrl(),
+                'headers' => $request->headers->all(),
+                'body' => $request->all(),
+            ],
+            'bearer_token' => $token,
+            'plateform' => $plateform,
+        ]);
 
         return $plateform;
     }

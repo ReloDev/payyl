@@ -5,6 +5,10 @@ return [
         "youpilab.com/components",
         "youpilab.com/components/backoffice",
         "youpihost.com",
+        "http://localhost:3001",
+        "http://localhost:3001/",
+        "http://localhost:8000",
+        "http://localhost:8000/",
     ],
 
     'PLATEFORMS_NAME' => [
@@ -12,6 +16,10 @@ return [
         "youpilab.com/components/backoffice" => "YoupiLab Components Backoffice",
         "pay.generalinvasion.com"            => "GENERAL INVASION SARL",
         "youpihost.com"                      => "Youpihost",
+        "http://localhost:3001"              => "Localhost 3001 (Test)",
+        "http://localhost:3001/"             => "Localhost 3001 (Test)",
+        "http://localhost:8000"              => "Localhost 8000 (Test)",
+        "http://localhost:8000/"             => "Localhost 8000 (Test)",
     ],
 
     'PLATEFORMS_SLUG' => [

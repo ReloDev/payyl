@@ -13,6 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\View\View;
 
@@ -431,11 +432,11 @@ class TransactionController extends Controller
                     'error' => 'Payment Service '.$service.' not found ',
                 ];
 
-                if ($service === $paymentServices['mtn_momo_pay'] || $mode === 'mtn_open') {
+                if ($service === $paymentServices['mtn_momo_pay']) {
                     $res = $this->mtnMomoRepository->request_payment($paymentInfo, $origin, 'array');
                 }
 
-                if ($service === $paymentServices['feda_pay'] && $mode !== 'mtn_open') {
+                if ($service === $paymentServices['feda_pay']) {
                     if ((int) $transaction->amount < 100) {
                         return response('Veuillez choisir un montant superieur a 100', 200);
                     }
@@ -550,7 +551,7 @@ class TransactionController extends Controller
                 $this->sendStatusMailOnce($status, $initialTransaction);
             }
 
-            session()->flash('from_back', 1);
+            session()->put('from_back', 1);
 
             return redirect()->route('default_callback', ['status' => $status]);
         }
@@ -676,10 +677,6 @@ class TransactionController extends Controller
             $paymentServices = config('constants.PAYMENT_SEVICES');
             $service = $paymentServices['feda_pay'];
             $redirectUrl = '';
-
-            if (preg_match('/mtn/', (string) $inputs['mode']) && $inputs['country'] === 'bj') {
-                $service = $paymentServices['mtn_momo_pay'];
-            }
 
             if ($service === $paymentServices['feda_pay']) {
                 $details = $this->fedaPayRepository->store_transaction_and_customer($paymentInfo);
@@ -872,11 +869,11 @@ class TransactionController extends Controller
                         ], 500);
                     }
 
-                    session()->flash('from_back', 1);
+                    session()->put('from_back', 1);
                     $url = route('default_callback', ['status' => $status]);
                 }
             } else {
-                session()->flash('from_back', 1);
+                session()->put('from_back', 1);
                 $url = route('default_callback', ['status' => $status]);
             }
 

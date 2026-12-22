@@ -17,6 +17,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'auth.bearer_token' => BearerTokenAuthenticate::class,
         ]);
 
+        $middleware->redirectGuestsTo('/admin/login');
+
         $middleware->validateCsrfTokens(except: [
             '/init_payment',
         ]);
