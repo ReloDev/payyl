@@ -121,7 +121,13 @@ class TransactionController extends Controller
         try {
             $plateform = $this->getRequestPlateform($request);
             if ($plateform === null) {
-                return response()->json(['message' => 'Unauthenticated'], 403);
+                $response = response()->json(['message' => 'Unauthenticated'], 403);
+                Log::info('account_balance api response', [
+                    'status' => $response->getStatusCode(),
+                    'body' => $response->getData(true),
+                ]);
+
+                return $response;
             }
 
             $inputs = $request->all();
@@ -129,18 +135,34 @@ class TransactionController extends Controller
             $paymentServices = config('constants.PAYMENT_SEVICES');
 
             if ($service === $paymentServices['mtn_momo_pay']) {
-                return $this->mtnMomoRepository->account_balance($plateform->origin);
+                $response = $this->mtnMomoRepository->account_balance($plateform->origin);
+            } elseif ($service === $paymentServices['feda_pay']) {
+                $response = $this->fedaPayRepository->account_balance($plateform->origin);
+            } else {
+                $response = $this->unknownServiceResponse($service, $paymentServices);
             }
 
-            if ($service === $paymentServices['feda_pay']) {
-                return $this->fedaPayRepository->account_balance($plateform->origin);
-            }
+            Log::info('account_balance api response', [
+                'service' => $service,
+                'origin' => $plateform->origin,
+                'status' => $response->getStatusCode(),
+                'body' => $response->getData(true),
+            ]);
 
-            return $this->unknownServiceResponse($service, $paymentServices);
+            return $response;
         } catch (\Throwable $th) {
-            return response()->json([
+            $response = response()->json([
                 'message' => $th->getMessage(),
             ], 500);
+
+            Log::error('account_balance api exception', [
+                'exception' => get_class($th),
+                'message' => $th->getMessage(),
+                'status' => $response->getStatusCode(),
+                'body' => $response->getData(true),
+            ]);
+
+            return $response;
         }
     }
 

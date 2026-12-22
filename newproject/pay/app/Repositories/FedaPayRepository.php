@@ -5,6 +5,7 @@ namespace App\Repositories;
 use App\Contracts\FedaPayGateway;
 use App\Models\FedapayCustomer;
 use App\Models\Transaction;
+use Illuminate\Support\Facades\Log;
 use Ramsey\Uuid\Uuid;
 
 class FedaPayRepository
@@ -407,6 +408,12 @@ class FedaPayRepository
 
             $balances = $this->gateway->allBalances();
 
+            Log::info('FedaPay account_balance response', [
+                'origin' => $origin,
+                'environment' => config('fedapay.environment') ?: 'sandbox',
+                'balances' => $balances,
+            ]);
+
             $totalBalance = 0;
             foreach ($balances as $one) {
                 $totalBalance += $one->amount;
@@ -418,6 +425,26 @@ class FedaPayRepository
                 'balances' => $balances,
             ], 200);
         } catch (\Throwable $th) {
+            $context = [
+                'origin' => $origin,
+                'environment' => config('fedapay.environment') ?: 'sandbox',
+                'exception' => get_class($th),
+                'code' => $th->getCode(),
+                'message' => $th->getMessage(),
+            ];
+
+            if (method_exists($th, 'getHttpStatus')) {
+                $context['http_status'] = $th->getHttpStatus();
+            }
+            if (method_exists($th, 'getHttpBody')) {
+                $context['http_body'] = $th->getHttpBody();
+            }
+            if (method_exists($th, 'getJsonBody')) {
+                $context['json_body'] = $th->getJsonBody();
+            }
+
+            Log::error('FedaPay account_balance error', $context);
+
             return response()->json([
                 'message' => $th->getMessage(),
             ], 500);

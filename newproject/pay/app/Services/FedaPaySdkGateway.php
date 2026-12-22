@@ -7,6 +7,7 @@ use FedaPay\Balance;
 use FedaPay\Customer;
 use FedaPay\FedaPay;
 use FedaPay\Transaction;
+use Illuminate\Support\Facades\Log;
 
 class FedaPaySdkGateway implements FedaPayGateway
 {
@@ -75,8 +76,26 @@ class FedaPaySdkGateway implements FedaPayGateway
 
     public function allBalances(): array
     {
-        $response = Balance::all();
+        try {
+            $response = Balance::all();
 
-        return $response->balances ?? [];
+            Log::info('FedaPay SDK Balance::all raw response', [
+                'environment' => FedaPay::getEnvironment(),
+                'response' => $response,
+            ]);
+
+            return $response->balances ?? [];
+        } catch (\Throwable $th) {
+            Log::error('FedaPay SDK Balance::all error', [
+                'environment' => FedaPay::getEnvironment(),
+                'exception' => get_class($th),
+                'message' => $th->getMessage(),
+                'http_status' => method_exists($th, 'getHttpStatus') ? $th->getHttpStatus() : null,
+                'http_body' => method_exists($th, 'getHttpBody') ? $th->getHttpBody() : null,
+                'json_body' => method_exists($th, 'getJsonBody') ? $th->getJsonBody() : null,
+            ]);
+
+            throw $th;
+        }
     }
 }
